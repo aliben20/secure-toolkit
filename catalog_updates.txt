@@ -10,12 +10,15 @@
 # - Every line is validated; malformed lines are skipped with no side effects.
 #
 # FORMAT
-#   CVE entry:  cve|<ssidRegex>|<oui>|<cveId>|<device>|<brand>|<severity>
+#   CVE entry:  cve|<ssidRegex>|<oui>|<cveId>|<device>|<brand>|<severity>[|<gate>]
 #     ssidRegex  - Java regex matched against the UPPERCASE network name
-#                  (empty = match any SSID). No regex chars = plain text.
-#     oui        - 6 hex chars of the router's MAC (empty = match any MAC).
+#                  (empty or "-" = match any SSID). No regex chars = plain text.
+#     oui        - 6 hex chars of the router's MAC (empty or "-" = any MAC).
 #     cveId      - CVE-YYYY-NNNNN or "Advisory: <name>"
 #     severity   - CRITICAL / HIGH / MEDIUM (anything else = no severity)
+#     gate       - OPTIONAL 8th field: name of a built-in detection gate
+#                  (see CveCatalog in the app). When present, the record
+#                  matches any network that matched that built-in gate.
 #   OUI entry:   oui|<6hex>|<Vendor name>
 #
 # RULES
@@ -115,7 +118,8 @@ oui|10BF48|ASUS
 oui|3C7C3F|ASUS
 oui|BCFCE7|ASUS
 
-# ---------- CVE entries (real, verified; severity from the catalog) ----------
+#
+# ---------- EXAMPLE ENTRIES (ssidRegex/oui matching) ----------
 cve|TENDA|C83A35|CVE-2023-1389|Tenda AC9/AC15|Tenda|CRITICAL
 cve|TENDA|8C0528|CVE-2024-4169|Tenda 4G300|Tenda|CRITICAL
 cve|TENDA|502B73|CVE-2024-4167|Tenda 4G300|Tenda|CRITICAL
@@ -135,3 +139,107 @@ cve|ZTE|789682|CVE-2026-34472|ZTE H188A|ZTE|HIGH
 cve|ZTE|54BE53|CVE-2025-53558|ZTE F660|ZTE|HIGH
 cve|FIBERHOME|A06391|CVE-2025-63353|FiberHome HG6543C|FiberHome|HIGH
 cve|FIBERHOME|002FD9|CVE-2021-27175|FiberHome HG6245D|FiberHome|HIGH
+#
+cve|||CVE-2025-63353|FiberHome HG6145F1 (RP4423) — factory WPA PSK derived from SSID|FiberHome|HIGH|fiberSsid
+cve|||Advisory: Kalman-2023-12-17|FiberHome HG6243C/HG6145D2/HG6145F/HG6245N — factory WPA key from MAC (bytes 2-5 inverted)|FiberHome||fiberMac
+cve|||Advisory: DZA-RP4423|FiberHome HG6145F1 (DZA) — admin password derived from MAC (needs LAN)|FiberHome||fiberAdmin
+cve|||CVE-2021-27175|FiberHome HG6245D (RP2613) — cleartext wifictl_2g.cfg mode 0644 / no admin auth (needs LAN)|FiberHome|HIGH|fiberHg6245
+cve|||CVE-2021-27173|FiberHome HG6245D (pierrekim-2021-01-12) — pre-auth backdoor API removes firewall rules → telnet root shell (CVE-2021-27173; needs LAN)|FiberHome|HIGH|fiberHg6245
+cve|||CVE-2025-1613|FiberHome AN5506 (RP2511) — Lua page traversal / command injection (needs LAN)|FiberHome|HIGH|fiberAn5506
+cve|||CVE-2018-9248|FiberHome HG150-Ub — auth bypass cookie (needs LAN)|FiberHome|HIGH|fiberHg150
+cve|||Advisory: fodi.me/routerkeygen|D-Link DLink-XXXXXX family (e.g. DVA-G3170i) — default WPA key derived from MAC|D-Link||dlinkPass
+cve|||Advisory: devttys0-2014|D-Link WPS PIN families — default WPS PIN from BSSID (SAP10047 list; needs WPS handshake)|D-Link||dlinkPass
+cve|||Advisory: devttys0-2014|D-Link dlink-XXXX / bare D-Link — default WPS PIN from BSSID (SAP10047 list; needs WPS handshake)|D-Link||dlinkAdv
+cve|||CVE-2024-48631|D-Link DIR-882/DIR-878 — command injection via SSID parameter (CWE-78, CVSS 8.0; needs LAN)|D-Link|HIGH|dir882
+cve|||CVE-2024-48630|D-Link DIR-882/DIR-878 — command injection via MacAddress parameter (CWE-78; needs LAN)|D-Link|HIGH|dir882
+cve|||CVE-2024-48633|D-Link DIR-882/DIR-878 — command injection in port-trigger set-up (CWE-78; needs LAN)|D-Link|HIGH|dir882
+cve|||CVE-2024-48632|D-Link DIR-882/DIR-878 — command injection in port-forwarding config (CWE-78; needs LAN)|D-Link|HIGH|dir882
+cve|||CVE-2024-48634|D-Link DIR-882/DIR-878 — command injection via key parameter (CWE-78, EPSS 17%; needs LAN)|D-Link||dir882
+cve|||CVE-2025-60676|D-Link DIR-878A1 (FW101B04) — pre-auth command injection in prog.cgi SetNetworkSettings (CWE-78, CVSS 6.5; needs LAN)|D-Link|MEDIUM|dir882
+cve|||CVE-2023-35757|D-Link DAP-2622 — DDP protocol stack overflow → part of RCE chain (CWE-121, CVSS 8.8, unauthenticated adjacent; needs LAN)|D-Link|HIGH|dap2622
+cve|||Advisory: routerkeygen-B-series|Huawei B310s-927/B311s-925/B315s-607/E5577s-321 (4G LTE CPE, Algérie Télécom/Djezzy/Ooredoo/Mobilis) — factory WPA key = last 6 hex of the MAC (SSID HUAWEI-XXXXXX)|Huawei||huaweiB
+cve|||Advisory: routerkeygen-TD-ADSL|TP-Link TD-W8951ND/TD-W8961N (Algérie Télécom Djaweb ADSL, 200k+ units) — factory WPA key = last 6 hex of the MAC (SSID TD-XXXXXX)|TP-Link||tpAdsl
+cve|||Advisory: routerkeygen-HG6xx|Huawei HG630b/HG633/HG658b (Algérie Télécom VDSL) — factory WPA key = last 6 hex of the MAC (SSID HUAWEI-XXXXXX)|Huawei||huaweiHg6
+cve|||Advisory: routerkeygen-SpeedTouch|Thomson SpeedTouch 5x6/7x6 ADSL (legacy Djaweb lines) — WPA key from MAC (SSID SpeedTouch/Thomson + 6 hex)|Thomson||speedTouch
+cve|||Advisory: routerkeygen-ZTE-H218N|ZTE ZXHN H-family (H218N/H108N/H168N/H188A/H298A, FTTH/ADSL) — default WPS PIN from MAC (needs WPS handshake)|ZTE||zteH
+cve|||Advisory: devttys0-2014-DIR-640L|D-Link DIR-640L/DVA-G3810 (dlink-XXXX 4-hex family) — default WPS PIN = last 4 hex of MAC (needs WPS handshake)|D-Link||dlink4Hex
+cve|||Advisory: routerkeygen-Comtrend|Comtrend ADSL (Eircom/CT- lines) — default WPS PIN from MAC (needs WPS handshake)|Comtrend||comtrend
+cve|||Advisory: deadcode.me-2016-07-01|UPC UBEE EVW3226 — default SSID (UPC#######) + WPA2 passphrase both derived from the BSSID|Ubee||upc
+cve|||CVE-2026-34474|ZTE ZXHN H298A 1.1 — unauth admin/WLAN leak via getpage.lua (needs LAN)|ZTE|HIGH|zteH298A
+cve|||CVE-2026-34474|ZTE ZXHN H108N 2.6 — unauth admin/WLAN leak via getpage.lua (needs LAN)|ZTE|HIGH|zteH108N
+cve|||CVE-2026-34472|ZTE ZXHN H188A V6 (V6.0.10P2_TE / V6.0.10P3N3_TE) — unauth WLAN PSK + admin password leak via pre-login wizard handlers (getPassword/wlan_get/ppp_get); the radio password is the admin password uppercased|ZTE|HIGH|zteH188A
+cve|||CVE-2021-21730|ZTE ZXHN H168N — CLI brute-force / CSRF (needs LAN)|ZTE|MEDIUM|zteH168N
+cve|||CVE-2026-34473|ZTE ZXHN H-family (17 models: H8102E, H168N, H167A, H199A, H288A, H198A, H267A, H267N, H268A, H388X, H196A, H369A, H268N, H208N, H367N, H181A, H196Q) — unauthenticated DoS: oversized form-POST hangs the web UI (CWE-400, CVSS 7.5; no vendor patch, pre-2022 firmware; needs LAN)|ZTE|HIGH|zteHfam
+cve|||CVE-2014-9183|ZTE ZXDSL 831CII — default admin/admin credentials (needs LAN)|ZTE|MEDIUM|zte831Cii
+cve|||CVE-2014-9184|ZTE ZXDSL 831CII — CGI authentication bypass (needs LAN)|ZTE|HIGH|zte831Cii
+cve|||Advisory: Boukazoula/Debeche-2011|ZTE ZXDSL 831II (V7.5.0a_Z29_OV) — credentials leaked in accessaccount.cgi page source (needs LAN)|ZTE||zte831Ii
+cve|||CVE-2025-53558|ZTE ZXHN F660 — shared common credential (needs LAN)|ZTE|HIGH|zteF660
+cve|||CVE-2017-15328|Huawei HG8245H — unauth info leak/auth bypass before V300R018C00SPC110 (needs LAN)|Huawei|HIGH|huaweiHg8245H
+cve|||Advisory: hacked0x90-2017|Huawei HG8245H — admin password = last 8 digits of serial (needs LAN)|Huawei||huaweiHg8245H
+cve|||Advisory: Huawei-WS10-11|Huawei HG520b/HG520c/HG530 — RomPager /rom-0 config dump + /home_wlan.html WPA leak (needs LAN)|Huawei||huaweiHg520
+cve|||CVE-2014-9222|Huawei HG520b/HG520c/HG530 (AllegroSoft RomPager < 4.34) — "Misfortune Cookie": crafted HTTP cookie → memory corruption → remote admin takeover (CVSS 10.0, CISA/CERT VU#561444; needs LAN)|Huawei|CRITICAL|huaweiHg520
+cve|||CVE-2017-17215|Huawei HG532/e/d/n — remote RCE via UPnP port 37215 (fixed cred dslf-config/admin; Satori botnet) (needs LAN)|Huawei|CRITICAL|huaweiHg532
+cve|||Advisory: Huawei-Djaweb-HG532e|Huawei HG532e (Algérie Télécom Djaweb ADSL) — WLAN key is label-only, NOT derivable from a scan; default admin/admin @ 192.168.1.1 — check the device label|Huawei||huaweiHg532
+cve|||Advisory: Huawei-4G-CPE|Huawei 4G CPE (B310s-927/B310s-22/B315/B525/B593 — Algérie Télécom/Ooredoo/others): WLAN key is label-only, NOT derivable from a scan; admin admin/admin @ 192.168.8.1 — check the device label|Huawei||huawei4g
+cve|||CVE-2023-7266|Huawei home routers WS7200-10/AX3 Pro, WS7206-10, TC7001-10 (HWPSIRT-2023-76605) — connection-hijacking; DoS/info leak (needs LAN)|Huawei|HIGH|huaweiAx3
+cve|||CVE-2014-0337|Huawei HG8245/8247 — XSS/auth-bypass (needs LAN); WPA key derivable from BSSID below|Huawei|MEDIUM|huaweiHg8245
+cve|||CVE-2025-15606|TP-Link TD-W8961N v4 (ADSL2+ modem router) — httpd DoS via crafted request (needs LAN)|TP-Link|MEDIUM|tpW8961
+cve|||CVE-2026-3841|TP-Link TL-MR6400 v5.3 (4G LTE router) — Telnet CLI command injection (needs LAN)|TP-Link|HIGH|tpMr6400
+cve|||CVE-2026-5039|TP-Link TL-WR841N v13 — TDDPv2 debug protocol keyed by fixed default credentials (adjacent; config tamper + reboot)|TP-Link|HIGH|tpWr841
+cve|||CVE-2026-3622|TP-Link TL-WR841N v14 — UPnP out-of-bounds read → service crash/DoS (needs LAN)|TP-Link|MEDIUM|tpWr841
+cve|||CVE-2026-3227|TP-Link WR841N v14 (also WR802N v4, WR840N v6) — config-import command injection in port-trigger processing → root RCE (authenticated, adjacent); patched 260303|TP-Link|CRITICAL|tpWr841
+cve|||CVE-2026-5363|TP-Link Archer C7 v5/v5.8 — web login encrypts admin password with weak RSA-1024 (recoverable; TP-Link lists C7 end-of-life, no fix)|TP-Link|HIGH|tpC7
+cve|||CVE-2025-15517|TP-Link Archer NX200/NX210/NX500/NX600 (5G) — missing auth on cgi endpoints: firmware upload/config ops (needs LAN)|TP-Link|HIGH|tpNx
+cve|||CVE-2025-15519|TP-Link Archer NX200/NX210/NX500/NX600 (5G) — modem-management CLI: crafted input executed as OS command (CVSS 7.2, authenticated admin; needs LAN)|TP-Link|HIGH|tpNx
+cve|||CVE-2025-15605|TP-Link Archer NX200/NX210/NX500/NX600 (5G) — weak/hardcoded cryptographic key material in firmware (CVSS 7.3; needs LAN)|TP-Link|HIGH|tpNx
+cve|||CVE-2026-0834|TP-Link Archer C20 v5/v6, Archer AX53 v1.0, TL-WR841N v13 — TDDP module allows unauthenticated adjacent attacker to execute admin commands (factory reset, reboot) without credentials (CVSS 8.8)|TP-Link|HIGH|tpC20
+cve|||CVE-2023-1389|TP-Link Archer AX21 (AX1800) < 1.1.4 Build 20230219 — unauthenticated country-form command injection → RCE as root; actively exploited (CISA KEV)|TP-Link|CRITICAL|tpAx21
+cve|||CVE-2026-9044|TP-Link Archer AXE75 V1 — VPN client config-import command injection → full device control (adjacent, authenticated); patched 1.5.6 Build 20260623|TP-Link|HIGH|tpAxe75
+cve|||Advisory: TD-W8951ND-2014|TP-Link TD-W8951ND (Algérie Télécom ADSL router, 200k+ units in Algeria, routercheck 2014) — unauth admin page exposes the config backup containing admin name+password; no patch ever shipped — check the device label|TP-Link||tpW8951
+cve|||CVE-2025-7850|TP-Link Omada business gateways (ER605/ER706W/ER7206/ER707-M2/ER8411…) — post-authentication command injection on the web portal (CWE-78, CVSS 7.2); needs admin login (needs LAN)|TP-Link|HIGH|tpEr
+cve|||CVE-2026-3294|TP-Link range extenders (RE305/RE360/RE580D/RE650, TL-WA860RE) — auth-bypass: crafted login parameter resets the admin password without credentials (CWE-862, CVSS 8.8, adjacent)|TP-Link|HIGH|tpRe305
+cve|||Advisory: TP-LINK-MAC-2016|TP-Link TL-WR702N family (hackaday 2016-01-27) — default WPA key = last 8 hex chars of the MAC; derivable below|TP-Link||tpTail
+cve|||Advisory: TP-Link-defaults|TP-Link router (TL-WR/TL-MR/TD-W/Archer) — WLAN key printed on the device label, NOT derivable from a scan; default admin/admin @ 192.168.0.1 / 192.168.1.1 — check the device label|TP-Link||tpDefaults
+cve|||CVE-2024-4169|Tenda 4G300 <=1.01.42 — stack overflow in /goform sub_42775C/sub_4279CC (page arg) → RCE; exploit public (needs LAN)|Tenda|CRITICAL|tenda
+cve|||CVE-2024-4167|Tenda 4G300 <=1.01.42 — stack overflow in sub_422AA4 (time args) → RCE; exploit public (needs LAN)|Tenda|CRITICAL|tenda
+cve|||CVE-2026-7470|Tenda 4G300 V1.01.42 — stack overflow in /goform/SafeMacFilter (page arg) → RCE; exploit public (needs LAN)|Tenda|CRITICAL|tenda
+cve|||CVE-2024-2581|Tenda AC10 16.03.10.13 — stack overflow in /goform/SetStaticRouteCfg (fromSetRouteStatic) → RCE; exploit public (needs LAN)|Tenda|CRITICAL|tenda
+cve|||CVE-2024-2709|Tenda AC10U 15.03.06.49 — stack overflow in /goform/SetStaticRouteCfg (fromSetRouteStatic) → RCE; exploit public (needs LAN)|Tenda|CRITICAL|tenda
+cve|||CVE-2026-24101|Tenda AC15 V1.0 V15.03.05.18_multi — command injection in /goform/formSetIptv → RCE (needs LAN)|Tenda|CRITICAL|tenda
+cve|||CVE-2023-36103|Tenda AC15 V15.03.05.20 — command injection in /goform/SetIPTVCfg → RCE; exploit public (needs LAN)|Tenda|CRITICAL|tenda
+cve|||CVE-2022-28557|Tenda AC15 V15.03.05.20_multi_TDE01 — command injection in /goform/setsambacfg → RCE; exploit public, EPSS 23% (needs LAN)|Tenda|CRITICAL|tenda
+cve|||CVE-2025-25632|Tenda AC15 v15.03.05.19 — command injection in /goform/telnet handler → RCE (needs LAN)|Tenda|CRITICAL|tenda
+cve|||CVE-2025-10442|Tenda AC9/AC15 15.03.05.14 — command injection in /goform/exeCommand → RCE; exploit public (needs LAN)|Tenda|CRITICAL|tenda
+cve|||CVE-2026-11405|Tenda AC6V2/AC5/AC10V1.0/W15E/FH1201 — hidden rzadmin backdoor in /bin/httpd login(): plaintext config password, ANY username → admin; CERT VU#213560 (needs LAN)|Tenda|CRITICAL|tenda
+cve|||CVE-2026-8265|Tenda AC6 2.0 15.03.06.23 — command injection in /goform/getLogFile (wans.flag) → RCE (HIGH-priv; needs LAN)|Tenda|CRITICAL|tenda
+cve|||CVE-2026-8259|Tenda AC6 2.0 15.03.06.23 — command injection in /goform/telnet (lan.ip) → RCE (HIGH-priv; needs LAN)|Tenda|CRITICAL|tenda
+cve|||CVE-2025-57296|Tenda AC6 15.03.05.19 — command injection in /goform/SetIPTVCfg (formSetIptv) → RCE (unauthenticated; needs LAN)|Tenda|CRITICAL|tenda
+cve|||CVE-2026-25857|Tenda G300-F <=16.01.14.2 (4G LTE router) — command injection in /goform/formSetWanDiag (curl) → RCE (low-priv; needs LAN)|Tenda|CRITICAL|tenda
+cve|||CVE-2021-27691|Tenda G0/G1/G3 (firmware 15.11.x) — command injection in /goform/formSetDebugCfg (action/setDebugCfg) → remote root RCE; CVSS 9.8, EPSS 25% (needs LAN)|Tenda|CRITICAL|tenda
+cve|||CVE-2025-15371|Tenda i24/4G03 Pro/4G05/4G08/G0-8G-PoE ≤65.10.15.6 — hard-coded credentials (shadow file manipulation) → unauth access (local; needs LAN)|Tenda|HIGH|tenda
+cve|||CVE-2026-38571|Tenda N300 F3 V603 — WPA2 creds stored cleartext + rr/wr arbitrary-memory access on the unauthenticated UART debug console; physical access required (CVSS 4.6, not network-reachable)|Tenda|MEDIUM|tenda
+cve|||CVE-2025-52054|Tenda AC8 v4 AC1200 (16.03.33.05) — root password = static string + last 2 MAC octets → unauthenticated remote login to device services (CVSS 5.3, VirtualHackingLabs advisory; needs LAN)|Tenda|MEDIUM|tenda
+cve|||CVE-2026-22082|Tenda F3 / N300 Easy Setup — session fixation: login credentials used as the session ID, captured via insecure transmission → session hijack + config compromise (CERT-In CIVN-2026-0004; needs LAN)|Tenda|HIGH|tenda
+cve|||CVE-2026-8263|Tenda AC6i 15.03.06.49_multi_TDE01 — command injection in fromSetWirelessRepeat (/goform/WifiExtraSet, mac/ssid args) → root RCE; exploit public (needs LAN)|Tenda|CRITICAL|tenda
+cve|||CVE-2023-2923|Tenda AC6 V1.0 (US_AC6V1.0BR 15.03.05.19) — stack overflow in fromDhcpListClient → RCE; exploit public (needs LAN)|Tenda||tenda
+cve|||CVE-2023-37144|Tenda AC10 v15.03.06.26 — command injection in formWriteMAC (/goform/WriteMac, mac arg) → RCE; CVSS 9.8, exploit public (needs LAN)|Tenda|CRITICAL|tenda
+cve|||CVE-2023-25216|Tenda AC5 V1 (US_AC5V1.0RTL 15.03.06.28) — stack overflow in formSetFirewallCfg → DoS/RCE; CVSS 9.8 (needs LAN)|Tenda|CRITICAL|tenda
+cve|||CVE-2023-37700|Tenda FH1203 V2.0.1.6 — stack overflow in form_fast_setting_wifi_set (pseudo-code arg) → RCE; CVSS 9.8, exploit public (needs LAN)|Tenda|CRITICAL|tenda
+cve|||CVE-2026-4554|Tenda F453 1.0.0.3 — command injection in FormWriteMAC (/goform/WriteMAC, mac arg) → RCE; exploit public (needs LAN)|Tenda|CRITICAL|tenda
+cve|||Advisory: Tenda-defaults|Tenda router (AC5/AC6/AC9/AC10/AC15/4G300/4G301/G300-F) — WLAN key printed on the device label, NOT derivable from a scan; default admin/admin @ 192.168.0.1 (4G300/4G301: 192.168.2.1; some use tendawifi.com) — check the device label|Tenda||tenda
+cve|||Advisory: Tenda-XXXXXX|Tenda default SSID format: Tenda_XXXXXX = last 6 hex digits of the router MAC; N301/F3/F6 ship with an OPEN network (no WPA password by default) — WPS PIN printed on the device label|Tenda||tendaHex
+cve|||CVE-2026-11413|JingDong JD Cloud Box AX6600 (FW 4.5.3.r4546) — stack overflow in set_macfilter of /sbin/jdcweb_rpc → remote memory corruption/RCE (CWE-121 stack overflow, CVSS 8.7; public exploit exists; vendor no fix; needs LAN)|JingDong|CRITICAL|jdCloud
+cve|||CVE-2019-19494|"Cable Haunt": Sagemcom F@ST 3890 (<50.10.21_T4 / <05.76.6.3f), F@ST 3686 (3.428.0/4.83.0), NETGEAR CG3700EMR/C6250EMR, Technicolor TC7230 STEB 01.25, COMPAL 7284E/7486E — spectrum-analyzer WebSocket buffer overflow → kernel-level RCE via malicious web page (CVSS 8.8; needs LAN)|Sagemcom|HIGH|cableHaunt
+cve|||Advisory: RouterPWN-2015-01-04|SITEL DS114-W (Algérie Télécom Djaweb) — documented backdoor account works (admin:5B80airocon; 2015-01-04); change the admin password via 192.168.1.1 (needs LAN)|SITEL||sitelDs
+cve|||CVE-2026-52200|Generic OEM UZ801_v2.1 4G LTE MiFi (V3.4.3) — arbitrary code exec via the /ajax management API in MifiService.apk; CVSS 9.8, PoC public (needs LAN)|Generic OEM|CRITICAL|uz801
+cve|||CVE-2026-38709|Cudy routers (TR1200/TR3000/WR300/WR1200/WR1300/WR1500/WR3000/WR3600/WR6500; Ooredoo JEZZY4) — command injection in net.set_wan → root RCE; CVSS 9.8, Cudy SA-26-7-jezzy-4 (needs LAN)|Cudy|CRITICAL|jezzy
+cve|||Websec-2014-05-22|Huawei HG8245/8247 (V1R006C00S100) — WPA key derived from BSSID|Huawei||websecBssid
+cve|||Advisory: Websec-2010-12|Huawei HG520b/HG520c/HG530 — WEP key derived from MAC (mac2wepkey)|Huawei||websecWep
+cve|||Advisory: devttys0-2014|D-Link router detected via MAC vendor (BSSID) — default WPS PIN candidates below|D-Link||ouiDlink
+cve|||Advisory: TP-Link-defaults|TP-Link router detected via MAC vendor (BSSID) — WLAN key on device label; admin admin/admin @ 192.168.0.1 / 1.1|TP-Link||ouiTplink
+cve|||Advisory: Tenda-defaults|Tenda router detected via MAC vendor (BSSID) — WLAN key on device label; admin admin/admin @ 192.168.0.1|Tenda||ouiTenda
+cve|||Advisory: Huawei-4G-CPE|Huawei router detected via MAC vendor (BSSID) — WLAN key on device label; admin admin/admin @ 192.168.8.1 / 1.1|Huawei||ouiHuawei
+cve|||Advisory: ZTE-defaults|ZTE router detected via MAC vendor (BSSID) — WLAN key on device label; admin admin/admin @ 192.168.1.1|ZTE||ouiZte
+cve|||Advisory: Xiaomi-defaults|Xiaomi router detected via MAC vendor (BSSID) — default web admin @ 192.168.31.1|Xiaomi||ouiXiaomi
+cve|||Advisory: Netgear-defaults|NETGEAR router detected via MAC vendor (BSSID) — admin admin/password @ 192.168.1.1|Netgear||ouiNetgear
+cve|||Advisory: Asus-defaults|ASUS router detected via MAC vendor (BSSID) — admin admin/admin @ 192.168.1.1|ASUS||ouiAsus
