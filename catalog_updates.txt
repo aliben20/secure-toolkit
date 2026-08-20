@@ -1,0 +1,137 @@
+# ============================================================
+# Secure Toolkit - dynamic catalog update file
+# Hosted at: https://github.com/aliben20/secure-toolkit
+# Raw URL used by the app:
+#   https://raw.githubusercontent.com/aliben20/secure-toolkit/main/catalog_updates.txt
+#
+# HOW THE APP USES THIS FILE
+# - Downloaded once per 24h (silent, pull-only; nothing is ever uploaded).
+# - Parsed at next app start; entries are ADDED to the built-in catalog.
+# - Every line is validated; malformed lines are skipped with no side effects.
+#
+# FORMAT
+#   CVE entry:  cve|<ssidRegex>|<oui>|<cveId>|<device>|<brand>|<severity>
+#     ssidRegex  - Java regex matched against the UPPERCASE network name
+#                  (empty = match any SSID). No regex chars = plain text.
+#     oui        - 6 hex chars of the router's MAC (empty = match any MAC).
+#     cveId      - CVE-YYYY-NNNNN or "Advisory: <name>"
+#     severity   - CRITICAL / HIGH / MEDIUM (anything else = no severity)
+#   OUI entry:   oui|<6hex>|<Vendor name>
+#
+# RULES
+# - Only publish real, verifiable CVEs (check the vendor advisory first).
+# - Severity must match the researched CVSS score of that CVE.
+# - Keep SSID regexes broad (a model family, not one serial).
+#
+# EXAMPLE
+#   cve|TENDA|C83A35|CVE-2024-4169|Tenda 4G300|Tenda|CRITICAL
+#   oui|C83A35|Tenda
+#
+# ============================================================
+
+# ---------- OUI vendor map (brand lookup for device scan) ----------
+oui|14EBB6|TP-Link
+oui|A42BB0|TP-Link
+oui|50FA84|TP-Link
+oui|60DA9B|TP-Link
+oui|EC1D7B|TP-Link
+oui|CC05B2|TP-Link
+oui|E8DE27|TP-Link
+oui|DCEAE7|D-Link
+oui|001CDF|D-Link
+oui|001863|D-Link
+oui|1424F5|D-Link
+oui|1C7E57|D-Link
+oui|B437D8|D-Link
+oui|C4DEE2|D-Link
+oui|106E22|D-Link
+oui|142D27|D-Link
+oui|085A11|D-Link
+oui|B0C554|D-Link
+oui|000D88|D-Link
+oui|000F3D|D-Link
+oui|001195|D-Link
+oui|001346|D-Link
+oui|0015E9|D-Link
+oui|00179A|D-Link
+oui|00195B|D-Link
+oui|001B11|D-Link
+oui|001CF0|D-Link
+oui|001E58|D-Link
+oui|002191|D-Link
+oui|0022B0|D-Link
+oui|002401|D-Link
+oui|00265A|D-Link
+oui|0050BA|D-Link
+oui|409BCD|D-Link
+oui|48EE0C|D-Link
+oui|54B80A|D-Link
+oui|58D56E|D-Link
+oui|5CD998|D-Link
+oui|60634C|D-Link
+oui|642943|D-Link
+oui|C83A35|Tenda
+oui|B83A08|Tenda
+oui|D83214|Tenda
+oui|0495E6|Tenda
+oui|0840F3|Tenda
+oui|500FF5|Tenda
+oui|502B73|Tenda
+oui|58D9D5|Tenda
+oui|B0DFC1|Tenda
+oui|B40F3B|Tenda
+oui|CC2D21|Tenda
+oui|E865D4|Tenda
+oui|0C8509|Tenda
+oui|50DA9E|Tenda
+oui|809FE4|Tenda
+oui|8C0528|Tenda
+oui|8C44BB|Tenda
+oui|F4E3FB|Huawei
+oui|1413FB|Huawei
+oui|A06391|FiberHome
+oui|002FD9|FiberHome
+oui|006762|FiberHome
+oui|789682|ZTE
+oui|54BE53|ZTE
+oui|7802F8|Xiaomi
+oui|001B2F|Netgear
+oui|001E2A|Netgear
+oui|001F33|Netgear
+oui|00223F|Netgear
+oui|0024B2|Netgear
+oui|0026F2|Netgear
+oui|000FB5|Netgear
+oui|9C3DCF|Netgear
+oui|A040A0|Netgear
+oui|001BFC|ASUS
+oui|001E8C|ASUS
+oui|001FC6|ASUS
+oui|002215|ASUS
+oui|002618|ASUS
+oui|00248C|ASUS
+oui|0C9D92|ASUS
+oui|10BF48|ASUS
+oui|3C7C3F|ASUS
+oui|BCFCE7|ASUS
+
+# ---------- CVE entries (real, verified; severity from the catalog) ----------
+cve|TENDA|C83A35|CVE-2023-1389|Tenda AC9/AC15|Tenda|CRITICAL
+cve|TENDA|8C0528|CVE-2024-4169|Tenda 4G300|Tenda|CRITICAL
+cve|TENDA|502B73|CVE-2024-4167|Tenda 4G300|Tenda|CRITICAL
+cve|TENDA|0C8509|CVE-2024-2581|Tenda AC10|Tenda|CRITICAL
+cve|TENDA|50DA9E|CVE-2024-2709|Tenda AC10U|Tenda|CRITICAL
+cve|TENDA|B83A08|CVE-2023-36103|Tenda AC15|Tenda|CRITICAL
+cve|HUAWEI|F4E3FB|CVE-2017-17215|Huawei HG532|Huawei|CRITICAL
+cve|HUAWEI|F4E3FB|CVE-2014-9222|Huawei HG520|Huawei|CRITICAL
+cve|HUAWEI|1413FB|CVE-2023-7266|Huawei AX3|Huawei|HIGH
+cve|TP-LINK|14EBB6|CVE-2026-3227|TP-Link WR841N|TP-Link|CRITICAL
+cve|TP-LINK|A42BB0|CVE-2023-1389|TP-Link Archer AX21|TP-Link|CRITICAL
+cve|TP-LINK|50FA84|CVE-2026-5363|TP-Link Archer C7|TP-Link|HIGH
+cve|TP-LINK|60DA9B|CVE-2025-7850|TP-Link ER605|TP-Link|HIGH
+cve|D-LINK|DCEAE7|CVE-2024-48631|D-Link DIR-882|D-Link|HIGH
+cve|D-LINK|001CDF|CVE-2023-35757|D-Link DAP-2622|D-Link|HIGH
+cve|ZTE|789682|CVE-2026-34472|ZTE H188A|ZTE|HIGH
+cve|ZTE|54BE53|CVE-2025-53558|ZTE F660|ZTE|HIGH
+cve|FIBERHOME|A06391|CVE-2025-63353|FiberHome HG6543C|FiberHome|HIGH
+cve|FIBERHOME|002FD9|CVE-2021-27175|FiberHome HG6245D|FiberHome|HIGH
